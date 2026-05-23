@@ -1,0 +1,43 @@
+# Java
+*.class
+*.jar
+*.war
+*.ear
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Node
+node_modules/
+dist/
+*.local
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.env
+
+# Logs
+*.log
+logs/
+
+# Temp
+*.tmp
+*.bak
+*.swp
+*~
+
+# Trae
+.trae/
+
+# Auto generated
+src/auto-imports.d.ts
+src/components.d.ts
