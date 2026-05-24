@@ -12,6 +12,7 @@ import com.autoops.mapper.SysUserMapper;
 import com.autoops.mapper.SysUserRoleMapper;
 import com.autoops.security.JwtTokenProvider;
 import com.autoops.security.SysUserDetails;
+import com.autoops.security.TokenBlacklistService;
 import com.autoops.service.AuthService;
 import com.autoops.vo.LoginVO;
 import com.autoops.vo.UserInfoVO;
@@ -37,6 +38,7 @@ public class AuthServiceImpl implements AuthService {
     private final SysUserRoleMapper sysUserRoleMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
+    private final TokenBlacklistService tokenBlacklistService;
 
     @Override
     public LoginVO login(LoginRequest request) {

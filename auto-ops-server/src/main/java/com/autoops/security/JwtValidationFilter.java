@@ -31,6 +31,7 @@ public class JwtValidationFilter extends OncePerRequestFilter {
 
     private final UserDetailsService userDetailsService;
     private final JwtTokenProvider jwtTokenProvider;
+    private final TokenBlacklistService tokenBlacklistService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -40,7 +41,11 @@ public class JwtValidationFilter extends OncePerRequestFilter {
 
         if (StrUtil.isNotBlank(token)) {
             try {
-                if (jwtTokenProvider.validateToken(token)) {
+                // 检查 Token 是否在黑名单中
+                if (tokenBlacklistService.isBlacklisted(token)) {
+                    log.warn("Token 已被加入黑名单");
+                    SecurityContextHolder.clearContext();
+                } else if (jwtTokenProvider.validateToken(token)) {
                     String username = jwtTokenProvider.getUsername(token);
                     UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 

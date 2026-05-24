@@ -11,6 +11,14 @@ spring:
       max-lifetime: 1800000
       connection-timeout: 30000
 
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+      force-response: true
+
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
