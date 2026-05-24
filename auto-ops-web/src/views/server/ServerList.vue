@@ -21,7 +21,7 @@
       </div>
 
       <!-- 表格 -->
-      <el-table :data="tableData" style="width: 100%">
+      <el-table v-loading="loading" :data="tableData" style="width: 100%">
         <el-table-column type="index" label="序号" width="60" />
         <el-table-column prop="name" label="服务器名称" min-width="150" />
         <el-table-column prop="ip" label="IP地址" min-width="140" />
@@ -76,14 +76,25 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import {
+  getServerList,
+  addServer,
+  updateServer,
+  deleteServer,
+  type Server,
+  type ServerFormData,
+} from '@/api/server'
 
 // 搜索关键词
 const searchQuery = ref('')
 
 // 表格数据
-const tableData = ref<any[]>([])
+const tableData = ref<Server[]>([])
+
+// 加载状态
+const loading = ref(false)
 
 // 弹窗显示状态
 const dialogVisible = ref(false)
@@ -97,10 +108,43 @@ const form = reactive({
   os: '',
 })
 
+// 分页参数
+const page = ref(1)
+const pageSize = ref(10)
+const total = ref(0)
+
+/**
+ * 加载服务器列表
+ */
+const loadServerList = async () => {
+  loading.value = true
+  try {
+    const res = await getServerList({
+      page: page.value,
+      pageSize: pageSize.value,
+      keyword: searchQuery.value || undefined,
+    })
+    if (res.code === 200) {
+      tableData.value = res.data.list
+      total.value = res.data.total
+    }
+  } catch (error) {
+    console.error('获取服务器列表失败:', error)
+    ElMessage.error('获取服务器列表失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+// 页面加载时获取数据
+onMounted(() => {
+  loadServerList()
+})
+
 // 搜索
 const handleSearch = () => {
-  ElMessage.info(`搜索: ${searchQuery.value}`)
-  // TODO: 调用API搜索
+  page.value = 1
+  loadServerList()
 }
 
 // 添加服务器
@@ -114,7 +158,7 @@ const handleAdd = () => {
 }
 
 // 编辑服务器
-const handleEdit = (row: any) => {
+const handleEdit = (row: Server) => {
   dialogType.value = 'edit'
   form.id = row.id
   form.name = row.name
@@ -124,7 +168,7 @@ const handleEdit = (row: any) => {
 }
 
 // 删除服务器
-const handleDelete = (row: any) => {
+const handleDelete = (row: Server) => {
   ElMessageBox.confirm(
     `确定要删除服务器 "${row.name}" 吗？`,
     '提示',
@@ -133,23 +177,57 @@ const handleDelete = (row: any) => {
       cancelButtonText: '取消',
       type: 'warning',
     }
-  ).then(() => {
-    ElMessage.success('删除成功')
-    // TODO: 调用API删除
+  ).then(async () => {
+    try {
+      const res = await deleteServer(row.id)
+      if (res.code === 200) {
+        ElMessage.success('删除成功')
+        loadServerList()
+      }
+    } catch (error) {
+      console.error('删除服务器失败:', error)
+      ElMessage.error('删除服务器失败')
+    }
   }).catch(() => {
     // 取消删除
   })
 }
 
 // 提交表单
-const handleSubmit = () => {
+const handleSubmit = async () => {
   if (!form.name || !form.ip) {
     ElMessage.warning('请填写完整信息')
     return
   }
-  ElMessage.success(dialogType.value === 'add' ? '添加成功' : '修改成功')
-  dialogVisible.value = false
-  // TODO: 调用API保存
+
+  const formData: ServerFormData = {
+    name: form.name,
+    ip: form.ip,
+    os: form.os,
+  }
+
+  try {
+    if (dialogType.value === 'add') {
+      const res = await addServer(formData)
+      if (res.code === 200) {
+        ElMessage.success('添加成功')
+        dialogVisible.value = false
+        loadServerList()
+      }
+    } else {
+      if (form.id) {
+        const res = await updateServer(form.id, formData)
+        if (res.code === 200) {
+          ElMessage.success('修改成功')
+          dialogVisible.value = false
+          loadServerList()
+        }
+      }
+    }
+  } catch (error) {
+    console.error(dialogType.value === 'add' ? '添加服务器失败:' : '更新服务器失败:', error)
+    ElMessage.error(dialogType.value === 'add' ? '添加服务器失败' : '更新服务器失败')
+  }
 }
 </script>
 
