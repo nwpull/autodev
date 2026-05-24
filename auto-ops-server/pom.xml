@@ -59,6 +59,13 @@
             <version>${mybatisplus.version}</version>
         </dependency>
 
+        <!-- MyBatis-Plus 分页插件依赖 -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
+            <version>${mybatisplus.version}</version>
+        </dependency>
+
         <!-- InfluxDB 2.x Java Client -->
         <dependency>
             <groupId>com.influxdb</groupId>
